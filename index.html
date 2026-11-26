@@ -277,21 +277,22 @@
         <span class="tag">End-to-end ML service</span>
         <h3>ChurnGuard — Customer Churn Prediction</h3>
         <p class="sub">A service that predicts which telecom customers are about to cancel, so a retention team
-          can reach them first. It covers the full lifecycle: data → features → model selection → evaluation →
-          a served REST API, with the engineering practices of a production system.</p>
+          can reach them first. Trained and evaluated on the real IBM Telco dataset, it covers the full lifecycle:
+          data → features → model selection → calibration → a cost-based decision threshold → a served REST API
+          with per-customer explanations, drift monitoring and a CI quality gate.</p>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><div class="v">0.81</div><div class="l">ROC-AUC</div></div>
-        <div class="kpi"><div class="v">76<small>%</small></div><div class="l">Churners caught (recall)</div></div>
-        <div class="kpi"><div class="v">7,043</div><div class="l">Customers modelled</div></div>
-        <div class="kpi"><div class="v">16</div><div class="l">Passing tests</div></div>
+        <div class="kpi"><div class="v">0.84</div><div class="l">ROC-AUC (held-out)</div></div>
+        <div class="kpi"><div class="v">91<small>%</small></div><div class="l">Churners caught (recall)</div></div>
+        <div class="kpi"><div class="v">42<small>%</small></div><div class="l">Lower cost than a 0.5 cut-off</div></div>
+        <div class="kpi"><div class="v">108</div><div class="l">Passing tests</div></div>
       </div>
 
       <div class="figs">
         <figure class="fig">
-          <img src="assets/roc_curve.png" alt="ROC curve reaching an area under the curve of 0.81" loading="lazy">
-          <figcaption>ROC curve — AUC 0.81 on held-out data</figcaption>
+          <img src="assets/roc_curve.png" alt="ROC curve reaching an area under the curve of 0.840" loading="lazy">
+          <figcaption>ROC curve — AUC 0.840 on 1,409 held-out customers</figcaption>
         </figure>
         <figure class="fig">
           <img src="assets/feature_importance.png" alt="Bar chart of the top churn drivers by permutation importance" loading="lazy">
@@ -301,15 +302,15 @@
 
       <div class="flagship-body">
         <ul class="feature-list">
-          <li><span class="mark">✓</span><span><strong>Leak-free pipeline.</strong> All scaling and encoding live inside a scikit-learn <code>Pipeline</code>, fit only on the training fold and cross-validated as one unit.</span></li>
-          <li><span class="mark">✓</span><span><strong>Automatic model selection.</strong> Logistic regression, random forest and gradient boosting are compared by 5-fold CV ROC-AUC; the winner is saved.</span></li>
-          <li><span class="mark">✓</span><span><strong>Served with FastAPI.</strong> <code>/predict</code> returns a churn probability and a risk band; a new, month-to-month fibre customer scores 0.97, a loyal two-year customer 0.01.</span></li>
-          <li><span class="mark">✓</span><span><strong>Reproducible &amp; shipped.</strong> One seed through the whole run, a pytest suite, a Dockerfile that trains into the image, and GitHub Actions CI on Python 3.10 &amp; 3.12.</span></li>
+          <li><span class="mark">✓</span><span><strong>Leak-free, honest evaluation.</strong> All preprocessing lives inside a scikit-learn <code>Pipeline</code> fit only on training folds; the decision threshold is chosen on out-of-fold predictions, and the test set is scored once.</span></li>
+          <li><span class="mark">✓</span><span><strong>Model selection with restraint.</strong> Models are compared by cross-validated ROC-AUC with a one-standard-error rule, which picks calibrated logistic regression: as accurate as a tuned forest within noise, and fast to serve.</span></li>
+          <li><span class="mark">✓</span><span><strong>Explained predictions.</strong> FastAPI <code>/predict</code> returns a calibrated probability, a risk band tied to the threshold, and per-customer SHAP reasons; missing fields are imputed, never treated as zero.</span></li>
+          <li><span class="mark">✓</span><span><strong>Shipped like production.</strong> PSI drift monitoring, a regression gate that blocks a worse model in CI, Prometheus metrics, a locked dependency set, a non-root Docker image that trains itself, and a one-click Render blueprint.</span></li>
         </ul>
         <div class="chips">
-          <span class="chip">Python</span><span class="chip">scikit-learn</span><span class="chip">pandas</span>
+          <span class="chip">Python</span><span class="chip">scikit-learn</span><span class="chip">SHAP</span>
           <span class="chip">FastAPI</span><span class="chip">pytest</span><span class="chip">Docker</span>
-          <span class="chip">GitHub Actions</span><span class="chip">matplotlib</span>
+          <span class="chip">GitHub Actions</span><span class="chip">Prometheus</span>
         </div>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/prathamshukla28/churnguard" target="_blank" rel="noopener">View code on GitHub</a>
@@ -322,26 +323,29 @@
     <div class="proj-grid">
       <article class="card">
         <h3>ASUR — AI Content-Creation OS</h3>
-        <p class="sub">A local-first, key-free system that takes one idea through research, scripting, media
-          generation, editing, an <em>honest</em> firewalled viral check, publishing, and cross-video learning —
-          a closed creative loop with strict provenance and versioning, not a pile of disconnected AI tools.</p>
-        <div class="chips"><span class="chip">Python</span><span class="chip">Local-first</span><span class="chip">AI pipeline</span><span class="chip">pytest</span><span class="chip">CI</span></div>
+        <p class="sub">One command takes an idea to a finished vertical video: script (templates or an optional
+          LLM via Ollama or Claude), scenes timed from the measured narration, an ffmpeg render with motion and
+          burned-in captions, then a viral check that <em>measures the actual MP4</em> and reports “unknown”
+          instead of inventing a score. A fail-closed gate decides if it is ready to publish.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">ffmpeg</span><span class="chip">LLMs</span><span class="chip">Local-first</span><span class="chip">pytest</span></div>
         <a class="codelink" href="https://github.com/prathamshukla28/asur" target="_blank" rel="noopener">View code ↗</a>
       </article>
       <article class="card">
         <h3>ComeBack — habit &amp; workout tracker</h3>
-        <p class="sub">A privacy-first mobile app with an AI coach: relapse-aware streaks that reframe a lapse
-          instead of resetting it, offline-safe logging with a replay outbox, a biometric lock, and a crisis
-          safety net. Runs on iOS, Android and web.</p>
+        <p class="sub">A privacy-first mobile app with two AI chats (a RAG-grounded guide and a coach): relapse-aware
+          streaks, offline-safe logging with an idempotent outbox, a biometric lock, and a crisis safety net.
+          Per-user data isolation is enforced in Postgres (RLS), and Pro is checked on the server. Runs on iOS,
+          Android and web.</p>
         <div class="chips"><span class="chip">React Native</span><span class="chip">TypeScript</span><span class="chip">Expo</span><span class="chip">Supabase</span><span class="chip">Gemini + RAG</span></div>
         <a class="codelink" href="https://github.com/prathamshukla28/-ComeBack-" target="_blank" rel="noopener">View code ↗</a>
       </article>
       <article class="card">
         <h3>Trinetra — the third eye for software</h3>
-        <p class="sub">A CLI that reverse-engineers, audits and rebuilds software. Point it at an app, a source
-          tree or a native binary: it maps what is inside, audits it for security weaknesses, and can rebuild a
-          clean, tested version with an LLM in the loop.</p>
-        <div class="chips"><span class="chip">Node.js</span><span class="chip">Ghidra</span><span class="chip">Semgrep</span><span class="chip">Claude</span><span class="chip">Security</span></div>
+        <p class="sub">A CLI that reverse-engineers and audits software. Its own AST rules trace untrusted input to
+          dangerous calls, and pure-JS parsers check ELF, Mach-O and PE binaries for hardening (PIE, canaries,
+          RELRO); Ghidra and Semgrep run alongside. Accuracy is measured, not claimed: 83% recall on OWASP
+          NodeGoat, and the binary checks agree with macOS tools on all 177 tested binaries.</p>
+        <div class="chips"><span class="chip">Node.js</span><span class="chip">AST / taint</span><span class="chip">Ghidra</span><span class="chip">Semgrep</span><span class="chip">Security</span></div>
         <a class="codelink" href="https://github.com/prathamshukla28/trinetra" target="_blank" rel="noopener">View code ↗</a>
       </article>
       <article class="card">
@@ -351,6 +355,14 @@
           fail-closed SHIP / HOLD / BLOCK verdict with reasons, plus an ISO-week planner.</p>
         <div class="chips"><span class="chip">Python</span><span class="chip">Stdlib only</span><span class="chip">CLI</span><span class="chip">Offline</span></div>
         <a class="codelink" href="https://github.com/prathamshukla28/life-os" target="_blank" rel="noopener">View code ↗</a>
+      </article>
+      <article class="card">
+        <h3>Pratyaksh — verified job applications</h3>
+        <p class="sub">A local-first job-application assistant built on one rule: an application only counts if the
+          page confirms it. Every submitting click passes one capped gate, dry runs can never submit, and answers
+          trace back to your profile. Greenhouse, Lever and Ashby selectors are verified read-only on live boards.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Playwright</span><span class="chip">SQLite</span><span class="chip">Automation</span></div>
+        <span class="codelink" style="color: var(--muted)">Private repo · code walkthrough on request</span>
       </article>
     </div>
   </div>
